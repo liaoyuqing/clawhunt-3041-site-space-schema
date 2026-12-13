@@ -1,0 +1,15 @@
+SCAN files=47
+COUNT key-prefix-1=0
+COUNT key-prefix-2=0
+COUNT key-prefix-3=0
+COUNT bearer-header=0
+COUNT loopback-hostname=0
+COUNT loopback-ip=0
+COUNT stub-word=0
+COUNT dummy-word=0
+COUNT todo-marker=0
+COUNT reserved-field-word=0
+COUNT long-hex-sha=0
+COUNT bare-ip=0
+HYGIENE EXIT=0 hits=0
+EXIT=0

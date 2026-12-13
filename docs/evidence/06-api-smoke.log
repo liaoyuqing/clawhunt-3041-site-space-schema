@@ -1,0 +1,18 @@
+CHECK PASS healthz status=200
+CHECK PASS list status status=200
+CHECK PASS list count count=6
+CHECK PASS list sort_order orders=10,20,30,40,50,60
+CHECK PASS list space_type coverage types=event_hall,lounge,meeting_room,open_desk,podcast_studio,private_office
+CHECK PASS detail status status=200
+CHECK PASS detail facilities count=5
+CHECK PASS detail gallery count=3
+CHECK PASS detail cover media kind=image
+CHECK PASS missing tenant headers status=422
+CHECK PASS bad tenant header status=400
+CHECK PASS tenant isolation count=0
+CHECK PASS no price keys offenders=
+SMOKE EXIT=0
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 2b7f1c9d4e03, create site space tables
+EXIT=0

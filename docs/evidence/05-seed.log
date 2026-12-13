@@ -1,0 +1,11 @@
+SEED org=0c5f8a41-3b2d-4f79-8e16-9a4b7c2d5e03 site=7a2e6c90-1d4b-4a3f-b58c-3e9f0b6d2a17
+SEED total spaces=6 facilities=25 gallery=19 skipped=0
+slug,name,space_type,floor_label,area_sqm,capacity_min,capacity_max,sort_order,facilities,gallery
+qingyu-open-desk,青隅共享工位区,open_desk,3F 东区,420,1,24,10,5,3
+lantan-private-office,澜台独立办公室,private_office,5F-02,96,2,8,20,4,3
+muxi-meeting-room,木樨洽谈室,meeting_room,4F-11,48,4,12,30,4,3
+shiguang-event-hall,拾光路演厅,event_hall,2F-01,320,30,120,40,5,4
+yunqi-lounge,云栖会客廊,lounge,6F-03,150,6,30,50,4,3
+huisheng-podcast-studio,回声播客间,podcast_studio,7F-08,36,1,6,60,3,3
+SEED EXIT=0
+EXIT=0

@@ -1,0 +1,11 @@
+[project]
+name = "clawhunt-3041-site-space-schema"
+version = "0.1.0"
+description = "会员空间平台 - 空间、设施与图集三表模型与 Alembic 迁移"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q"
+filterwarnings = ["error::DeprecationWarning:app.*"]

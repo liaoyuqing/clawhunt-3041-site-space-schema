@@ -1,0 +1,9 @@
+# 运行时与测试依赖（Python 3.11 及以上，实测 3.11.9）
+SQLAlchemy==2.0.36
+alembic==1.14.0
+pydantic==2.10.4
+fastapi==0.115.6
+uvicorn==0.32.1
+psycopg[binary]==3.2.3
+pytest==8.3.4
+httpx==0.28.1

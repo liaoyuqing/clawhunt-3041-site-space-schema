@@ -1,0 +1,19 @@
+STEP 1 upgrade head
+TABLES alembic_version site_space site_space_facility site_space_gallery
+REVISION 2b7f1c9d4e03
+STEP 2 downgrade base
+TABLES alembic_version
+STEP 3 upgrade head again
+TABLES alembic_version site_space site_space_facility site_space_gallery
+REVISION 2b7f1c9d4e03
+MIGRATION EXIT=0
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 2b7f1c9d4e03, create site space tables
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 2b7f1c9d4e03 -> , create site space tables
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 2b7f1c9d4e03, create site space tables
+EXIT=0

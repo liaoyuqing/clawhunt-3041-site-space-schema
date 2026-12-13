@@ -1,0 +1,25 @@
+AC=S1 | EXPECTED=3 | ACTUAL=3 | EVIDENCE=docs/evidence/03-schema-sqlite.sql | STATUS=PASS
+AC=S2 | EXPECTED=21 | ACTUAL=21 | EVIDENCE=docs/evidence/03-schema-sqlite.sql | STATUS=PASS
+AC=S3 | EXPECTED=yes | ACTUAL=yes | EVIDENCE=docs/evidence/02-pytest.log | STATUS=PASS
+AC=S4 | EXPECTED=yes | ACTUAL=yes | EVIDENCE=tests/test_constraints.py | STATUS=PASS
+AC=S5 | EXPECTED=yes | ACTUAL=yes | EVIDENCE=tests/test_constraints.py | STATUS=PASS
+AC=S6 | EXPECTED=yes | ACTUAL=yes | EVIDENCE=tests/test_constraints.py | STATUS=PASS
+AC=S7 | EXPECTED=3 | ACTUAL=3 | EVIDENCE=docs/evidence/01-migration-roundtrip.log | STATUS=PASS
+AC=S8 | EXPECTED=6/6 | ACTUAL=6/6 | EVIDENCE=docs/evidence/05-seed.csv | STATUS=PASS
+AC=S9 | EXPECTED=25/12 | ACTUAL=25/12 | EVIDENCE=docs/evidence/05-seed.csv | STATUS=PASS
+AC=S10 | EXPECTED=19 | ACTUAL=19 | EVIDENCE=docs/evidence/05-seed.csv | STATUS=PASS
+AC=S11 | EXPECTED=0 | ACTUAL=0 | EVIDENCE=docs/evidence/03-schema-sqlite.sql | STATUS=PASS
+AC=S12 | EXPECTED=200/6/200 | ACTUAL=200/6/200 | EVIDENCE=docs/evidence/06-api-smoke.log | STATUS=PASS
+AC=S13 | EXPECTED=5 | ACTUAL=5 | EVIDENCE=tests/test_constraints.py | STATUS=PASS
+AC=S14 | EXPECTED=6/12 | ACTUAL=6/12 | EVIDENCE=app/enums.py | STATUS=PASS
+AC EXIT=0 rows=14
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 2b7f1c9d4e03, create site space tables
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 2b7f1c9d4e03 -> , create site space tables
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 2b7f1c9d4e03, create site space tables
+EXIT=0
