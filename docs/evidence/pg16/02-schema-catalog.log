@@ -1,0 +1,75 @@
+SCHEMA CATALOG (information_schema.columns, pg_constraint, pg_indexes; current_schema() scope)
+
+COLUMNS
+COLUMN site_space.id data_type=uuid udt=uuid nullable=NO max_length=- default=-
+COLUMN site_space.org_id data_type=uuid udt=uuid nullable=NO max_length=- default=-
+COLUMN site_space.site_id data_type=uuid udt=uuid nullable=NO max_length=- default=-
+COLUMN site_space.slug data_type=character varying udt=varchar nullable=NO max_length=64 default=-
+COLUMN site_space.name data_type=character varying udt=varchar nullable=NO max_length=120 default=-
+COLUMN site_space.floor_label data_type=character varying udt=varchar nullable=NO max_length=32 default=-
+COLUMN site_space.area_sqm data_type=integer udt=int4 nullable=NO max_length=- default=-
+COLUMN site_space.capacity_min data_type=integer udt=int4 nullable=NO max_length=- default=1
+COLUMN site_space.capacity_max data_type=integer udt=int4 nullable=NO max_length=- default=-
+COLUMN site_space.space_type data_type=character varying udt=varchar nullable=NO max_length=32 default=-
+COLUMN site_space.summary data_type=character varying udt=varchar nullable=NO max_length=80 default=-
+COLUMN site_space.description data_type=text udt=text nullable=NO max_length=- default=-
+COLUMN site_space.cover_media_id data_type=uuid udt=uuid nullable=YES max_length=- default=-
+COLUMN site_space.sort_order data_type=integer udt=int4 nullable=NO max_length=- default=0
+COLUMN site_space.status data_type=character varying udt=varchar nullable=NO max_length=32 default='draft'::character varying
+COLUMN site_space.created_at data_type=timestamp with time zone udt=timestamptz nullable=NO max_length=- default=now()
+COLUMN site_space.created_by data_type=uuid udt=uuid nullable=NO max_length=- default=-
+COLUMN site_space.updated_at data_type=timestamp with time zone udt=timestamptz nullable=NO max_length=- default=now()
+COLUMN site_space.deleted_at data_type=timestamp with time zone udt=timestamptz nullable=YES max_length=- default=-
+COLUMN site_space_facility.id data_type=uuid udt=uuid nullable=NO max_length=- default=-
+COLUMN site_space_facility.org_id data_type=uuid udt=uuid nullable=NO max_length=- default=-
+COLUMN site_space_facility.site_id data_type=uuid udt=uuid nullable=NO max_length=- default=-
+COLUMN site_space_facility.space_id data_type=uuid udt=uuid nullable=NO max_length=- default=-
+COLUMN site_space_facility.facility_code data_type=character varying udt=varchar nullable=NO max_length=32 default=-
+COLUMN site_space_facility.note data_type=character varying udt=varchar nullable=YES max_length=200 default=-
+COLUMN site_space_facility.created_at data_type=timestamp with time zone udt=timestamptz nullable=NO max_length=- default=now()
+COLUMN site_space_facility.created_by data_type=uuid udt=uuid nullable=NO max_length=- default=-
+COLUMN site_space_facility.updated_at data_type=timestamp with time zone udt=timestamptz nullable=NO max_length=- default=now()
+COLUMN site_space_facility.deleted_at data_type=timestamp with time zone udt=timestamptz nullable=YES max_length=- default=-
+COLUMN site_space_gallery.id data_type=uuid udt=uuid nullable=NO max_length=- default=-
+COLUMN site_space_gallery.org_id data_type=uuid udt=uuid nullable=NO max_length=- default=-
+COLUMN site_space_gallery.site_id data_type=uuid udt=uuid nullable=NO max_length=- default=-
+COLUMN site_space_gallery.space_id data_type=uuid udt=uuid nullable=NO max_length=- default=-
+COLUMN site_space_gallery.media_id data_type=uuid udt=uuid nullable=NO max_length=- default=-
+COLUMN site_space_gallery.sort_order data_type=integer udt=int4 nullable=NO max_length=- default=0
+COLUMN site_space_gallery.caption data_type=character varying udt=varchar nullable=YES max_length=200 default=-
+COLUMN site_space_gallery.created_at data_type=timestamp with time zone udt=timestamptz nullable=NO max_length=- default=now()
+COLUMN site_space_gallery.created_by data_type=uuid udt=uuid nullable=NO max_length=- default=-
+COLUMN site_space_gallery.updated_at data_type=timestamp with time zone udt=timestamptz nullable=NO max_length=- default=now()
+COLUMN site_space_gallery.deleted_at data_type=timestamp with time zone udt=timestamptz nullable=YES max_length=- default=-
+
+CONSTRAINTS
+CONSTRAINT site_space.ck_site_space_area_sqm_non_negative type=c definition=CHECK ((area_sqm >= 0))
+CONSTRAINT site_space.ck_site_space_capacity_min_non_negative type=c definition=CHECK ((capacity_min >= 0))
+CONSTRAINT site_space.ck_site_space_capacity_range type=c definition=CHECK ((capacity_min <= capacity_max))
+CONSTRAINT site_space.ck_site_space_sort_order_non_negative type=c definition=CHECK ((sort_order >= 0))
+CONSTRAINT site_space.ck_site_space_space_status_enum type=c definition=CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'published'::character varying, 'archived'::character varying])::text[])))
+CONSTRAINT site_space.ck_site_space_space_type_enum type=c definition=CHECK (((space_type)::text = ANY ((ARRAY['open_desk'::character varying, 'private_office'::character varying, 'meeting_room'::character varying, 'event_hall'::character varying, 'lounge'::character varying, 'podcast_studio'::character varying])::text[])))
+CONSTRAINT site_space.ck_site_space_summary_length type=c definition=CHECK ((length((summary)::text) <= 80))
+CONSTRAINT site_space.pk_site_space type=p definition=PRIMARY KEY (id)
+CONSTRAINT site_space.uq_site_space_org_site_slug type=u definition=UNIQUE (org_id, site_id, slug)
+CONSTRAINT site_space_facility.ck_site_space_facility_facility_code_enum type=c definition=CHECK (((facility_code)::text = ANY ((ARRAY['projector'::character varying, 'whiteboard'::character varying, 'video_conf'::character varying, 'phone_booth'::character varying, 'coffee'::character varying, 'locker'::character varying, 'shower'::character varying, 'accessible_toilet'::character varying, 'printer'::character varying, 'wifi'::character varying, 'parking'::character varying, 'mother_room'::character varying])::text[])))
+CONSTRAINT site_space_facility.fk_site_space_facility_space_id_site_space type=f definition=FOREIGN KEY (space_id) REFERENCES site_space(id) ON DELETE CASCADE
+CONSTRAINT site_space_facility.pk_site_space_facility type=p definition=PRIMARY KEY (id)
+CONSTRAINT site_space_facility.uq_site_space_facility_space_code type=u definition=UNIQUE (space_id, facility_code)
+CONSTRAINT site_space_gallery.ck_site_space_gallery_sort_order_non_negative type=c definition=CHECK ((sort_order >= 0))
+CONSTRAINT site_space_gallery.fk_site_space_gallery_space_id_site_space type=f definition=FOREIGN KEY (space_id) REFERENCES site_space(id) ON DELETE CASCADE
+CONSTRAINT site_space_gallery.pk_site_space_gallery type=p definition=PRIMARY KEY (id)
+CONSTRAINT site_space_gallery.uq_site_space_gallery_space_media type=u definition=UNIQUE (space_id, media_id)
+
+INDEXES
+INDEX site_space.ix_site_space_listing definition=CREATE INDEX ix_site_space_listing ON r3041_verify_dbf92ea6.site_space USING btree (org_id, site_id, status, sort_order)
+INDEX site_space.pk_site_space definition=CREATE UNIQUE INDEX pk_site_space ON r3041_verify_dbf92ea6.site_space USING btree (id)
+INDEX site_space.uq_site_space_org_site_slug definition=CREATE UNIQUE INDEX uq_site_space_org_site_slug ON r3041_verify_dbf92ea6.site_space USING btree (org_id, site_id, slug)
+INDEX site_space_facility.pk_site_space_facility definition=CREATE UNIQUE INDEX pk_site_space_facility ON r3041_verify_dbf92ea6.site_space_facility USING btree (id)
+INDEX site_space_facility.uq_site_space_facility_space_code definition=CREATE UNIQUE INDEX uq_site_space_facility_space_code ON r3041_verify_dbf92ea6.site_space_facility USING btree (space_id, facility_code)
+INDEX site_space_gallery.ix_site_space_gallery_space_sort definition=CREATE INDEX ix_site_space_gallery_space_sort ON r3041_verify_dbf92ea6.site_space_gallery USING btree (space_id, sort_order)
+INDEX site_space_gallery.pk_site_space_gallery definition=CREATE UNIQUE INDEX pk_site_space_gallery ON r3041_verify_dbf92ea6.site_space_gallery USING btree (id)
+INDEX site_space_gallery.uq_site_space_gallery_space_media definition=CREATE UNIQUE INDEX uq_site_space_gallery_space_media ON r3041_verify_dbf92ea6.site_space_gallery USING btree (space_id, media_id)
+
+CATALOG_SUMMARY tables=3 checks=9 space_checks=7 unique=3 primary_keys=3 foreign_keys=2 indexes=8
+CATALOG_ASSERTIONS=PASS

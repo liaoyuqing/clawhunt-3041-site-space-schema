@@ -1,4 +1,4 @@
-SCAN files=47
+SCAN files=54
 COUNT key-prefix-1=0
 COUNT key-prefix-2=0
 COUNT key-prefix-3=0

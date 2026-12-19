@@ -1,0 +1,31 @@
+$ python -m alembic upgrade head
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 2b7f1c9d4e03, create site space tables
+EXIT=0
+TABLES alembic_version site_space site_space_facility site_space_gallery
+REVISION 2b7f1c9d4e03
+
+$ python -m alembic downgrade base
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 2b7f1c9d4e03 -> , create site space tables
+EXIT=0
+TABLES alembic_version
+REVISION <none>
+
+$ python -m alembic upgrade head
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 2b7f1c9d4e03, create site space tables
+EXIT=0
+TABLES alembic_version site_space site_space_facility site_space_gallery
+REVISION 2b7f1c9d4e03
+
+$ python -m alembic check
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+No new upgrade operations detected.
+EXIT=0
+
+ROUNDTRIP_AND_CHECK=PASS

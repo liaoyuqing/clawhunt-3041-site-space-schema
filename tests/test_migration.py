@@ -13,6 +13,7 @@ from alembic.migration import MigrationContext
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.schema import CreateTable
 
+from app.config import alembic_url
 from app.db import create_db_engine
 from app.models import Base
 
@@ -30,7 +31,7 @@ def _tables(database_url: str) -> set[str]:
 
 def test_upgrade_downgrade_upgrade_roundtrip(database_url, alembic_config) -> None:
     """一次完整往返：建表、清空、再建表，两次结果一致。"""
-    alembic_config.set_main_option("sqlalchemy.url", database_url)
+    alembic_config.set_main_option("sqlalchemy.url", alembic_url(database_url))
 
     command.upgrade(alembic_config, "head")
     assert _tables(database_url) == EXPECTED_TABLES | {"alembic_version"}
@@ -54,21 +55,18 @@ def test_upgrade_downgrade_upgrade_roundtrip(database_url, alembic_config) -> No
 
 def test_downgrade_removes_all_business_objects(database_url, alembic_config) -> None:
     """回退后三表与索引都不残留，可干净重建。"""
-    alembic_config.set_main_option("sqlalchemy.url", database_url)
+    alembic_config.set_main_option("sqlalchemy.url", alembic_url(database_url))
     command.upgrade(alembic_config, "head")
     command.downgrade(alembic_config, "base")
     engine = create_db_engine(database_url)
     try:
-        with engine.connect() as connection:
-            leftovers = connection.execute(
-                sa.text(
-                    "select name from sqlite_master where type in ('table','index') "
-                    "and name not like 'sqlite_%'"
-                )
-            ).scalars().all()
+        inspector = sa.inspect(engine)
+        leftovers = set(inspector.get_table_names())
+        for table_name in list(leftovers):
+            leftovers.update(index["name"] for index in inspector.get_indexes(table_name))
     finally:
         engine.dispose()
-    assert [name for name in leftovers if name != "alembic_version"] == []
+    assert leftovers - {"alembic_version"} == set()
 
 
 def test_models_and_migration_are_in_sync(migrated_engine) -> None:

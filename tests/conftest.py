@@ -1,8 +1,14 @@
-"""测试夹具：每个用例独立建库，并跑真实 Alembic 迁移建表（不用元数据直建）。"""
+"""测试夹具：每个用例独立建库（SQLite 文件或 PG 专用 schema），跑真实 Alembic 迁移建表。
+
+显式设置 TEST_DATABASE_URL（优先）或 DATABASE_URL，且连接串为 PostgreSQL 时，
+夹具在该实例上为每个用例新建随机 schema，结束后 DROP；不设置时回退到临时 SQLite 文件。
+"""
 
 from __future__ import annotations
 
 import enum
+import os
+import secrets
 import uuid
 from collections.abc import Iterator
 from pathlib import Path
@@ -12,14 +18,17 @@ from alembic import command
 from alembic.config import Config
 import sqlalchemy as sa
 from sqlalchemy import Engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
+from app.config import ENV_DATABASE_SCHEMA, alembic_url
 from app.db import create_db_engine, session_factory
 from app.enums import SpaceStatus, SpaceType
 from app.models import Base, SiteSpace
 from app.seed import SEED_OPERATOR_ID, SEED_ORG_ID, SEED_SITE_ID
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+TEST_SCHEMA_PREFIX = "r3041_t_"
 
 
 @pytest.fixture(scope="session")
@@ -30,16 +39,52 @@ def alembic_config() -> Config:
     return config
 
 
+def _configured_test_dsn() -> str:
+    """仅 PostgreSQL 连接串启用共享实例；其他取值走独立 SQLite 临时库。"""
+    for name in ("TEST_DATABASE_URL", "DATABASE_URL"):
+        value = os.environ.get(name, "").strip()
+        if value and make_url(value).get_backend_name() == "postgresql":
+            return value
+    return ""
+
+
+@pytest.fixture(scope="session")
+def pg_admin_engine() -> Iterator[Engine | None]:
+    """管理连接不设置 search_path，只用于创建与回收每个用例的专用 schema。"""
+    dsn = _configured_test_dsn()
+    if not dsn:
+        yield None
+        return
+    engine = sa.create_engine(dsn, pool_pre_ping=True)
+    try:
+        yield engine
+    finally:
+        engine.dispose()
+
+
 @pytest.fixture()
-def database_url(tmp_path: Path) -> str:
-    """每个用例一个独立 SQLite 文件库。"""
-    return f"sqlite+pysqlite:///{(tmp_path / 'case.db').as_posix()}"
+def database_url(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pg_admin_engine: Engine | None) -> Iterator[str]:
+    """PG 下每用例独立 schema；未配置 PG 时保留每用例独立 SQLite 文件回退。"""
+    dsn = _configured_test_dsn()
+    if dsn and pg_admin_engine is not None:
+        schema = TEST_SCHEMA_PREFIX + secrets.token_hex(5)
+        with pg_admin_engine.begin() as connection:
+            connection.execute(sa.text(f'CREATE SCHEMA "{schema}"'))
+        monkeypatch.setenv(ENV_DATABASE_SCHEMA, schema)
+        try:
+            yield dsn
+        finally:
+            with pg_admin_engine.begin() as connection:
+                connection.execute(sa.text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))
+        return
+    monkeypatch.delenv(ENV_DATABASE_SCHEMA, raising=False)
+    yield f"sqlite+pysqlite:///{(tmp_path / 'case.db').as_posix()}"
 
 
 @pytest.fixture()
 def migrated_engine(database_url: str, alembic_config: Config) -> Iterator[Engine]:
     """迁移到 head 后返回引擎，保证被测表结构就是迁移产物。"""
-    alembic_config.set_main_option("sqlalchemy.url", database_url)
+    alembic_config.set_main_option("sqlalchemy.url", alembic_url(database_url))
     command.upgrade(alembic_config, "head")
     engine = create_db_engine(database_url)
     try:
@@ -106,8 +151,14 @@ def sql_insert(session: Session):
 
     def _insert(table_name: str, **values: object) -> None:
         prepared: dict[str, object] = {}
+        is_postgresql = session.get_bind().dialect.name == "postgresql"
         for key, value in values.items():
-            prepared[key] = value.value if isinstance(value, enum.Enum) else str(value) if isinstance(value, uuid.UUID) else value
+            if isinstance(value, enum.Enum):
+                prepared[key] = value.value
+            elif isinstance(value, uuid.UUID):
+                prepared[key] = value if is_postgresql else str(value)
+            else:
+                prepared[key] = value
         columns = ", ".join(prepared)
         marks = ", ".join(f":{name}" for name in prepared)
         statement = sa.text(

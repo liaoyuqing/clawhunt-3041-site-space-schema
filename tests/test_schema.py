@@ -69,13 +69,29 @@ def test_no_price_columns_anywhere(migrated_engine) -> None:
     assert offenders == []
 
 
-def test_enum_check_constraints_list_all_values(migrated_engine) -> None:
-    """三组受控取值以 CHECK 落地，取值集合与枚举声明一致。"""
-    with migrated_engine.connect() as connection:
+def _constraint_catalog(engine: sa.Engine) -> str:
+    """按方言读取真实约束定义：PG 查系统目录，SQLite 查 sqlite_master。"""
+    with engine.connect() as connection:
+        if engine.dialect.name == "postgresql":
+            rows = connection.execute(
+                sa.text(
+                    "select c.conname, pg_get_constraintdef(c.oid) "
+                    "from pg_constraint c "
+                    "join pg_class t on t.oid = c.conrelid "
+                    "join pg_namespace n on n.oid = t.relnamespace "
+                    "where n.nspname = current_schema() order by c.conname"
+                )
+            ).all()
+            return "\n".join(f"{name}: {definition}" for name, definition in rows)
         ddl = connection.execute(
             sa.text("select sql from sqlite_master where type='table'")
         ).scalars().all()
-    joined = "\n".join(statement for statement in ddl if statement)
+    return "\n".join(statement for statement in ddl if statement)
+
+
+def test_enum_check_constraints_list_all_values(migrated_engine) -> None:
+    """三组受控取值以 CHECK 落地，取值集合与枚举声明一致。"""
+    joined = _constraint_catalog(migrated_engine)
     for value in enum_values(SpaceType):
         assert f"'{value}'" in joined
     for value in enum_values(FacilityCode):
@@ -86,11 +102,7 @@ def test_enum_check_constraints_list_all_values(migrated_engine) -> None:
 
 def test_named_constraints_exist(migrated_engine) -> None:
     """关键约束按命名规约建出，便于后续排障与文档对应。"""
-    with migrated_engine.connect() as connection:
-        ddl = connection.execute(
-            sa.text("select sql from sqlite_master where type='table'")
-        ).scalars().all()
-    joined = "\n".join(statement for statement in ddl if statement)
+    joined = _constraint_catalog(migrated_engine)
     for name in (
         "ck_site_space_capacity_range",
         "ck_site_space_summary_length",

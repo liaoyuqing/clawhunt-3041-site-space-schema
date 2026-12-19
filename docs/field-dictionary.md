@@ -90,4 +90,4 @@ facility_code 十二值：
 
 ## 七、迁移与回退
 
-upgrade 依次建 site_space、site_space_facility、site_space_gallery 与两个索引；downgrade 先删索引再按 gallery、facility、space 的逆序删表，不残留对象。SQLite 上通过 batch 模式完成，PostgreSQL 上直接执行原生语句。实测记录见 docs/evidence/01-migration-roundtrip.log，SQLite 与 PostgreSQL 方言的建表语句见 docs/evidence/03-schema-sqlite.sql 与 docs/evidence/04-schema-postgres.sql。
+upgrade 依次建 site_space、site_space_facility、site_space_gallery 与两个索引；downgrade 先删索引再按 gallery、facility、space 的逆序删表，不残留对象。SQLite 上通过 batch 模式完成，PostgreSQL 上直接执行原生语句。PostgreSQL 16.16 真库的 upgrade → downgrade base → upgrade → alembic check 实测记录见 docs/evidence/pg16/01-alembic-roundtrip.log，实库列、约束与索引目录见 docs/evidence/pg16/02-schema-catalog.log；docs/evidence/01-migration-roundtrip.log 与 docs/evidence/04-schema-postgres.sql 是上一版 SQLite 实跑 / 离线方言编译的历史对照。

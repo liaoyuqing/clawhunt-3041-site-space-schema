@@ -6,7 +6,7 @@ import uuid
 
 import pytest
 from sqlalchemy import delete, func, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DataError, IntegrityError
 
 from app.enums import FacilityCode, SpaceStatus, SpaceType
 from app.models import SiteSpace, SiteSpaceFacility, SiteSpaceGallery
@@ -46,10 +46,17 @@ def test_summary_over_80_chars_rejected_by_model(make_space) -> None:
 
 
 def test_summary_over_80_chars_rejected_by_database(session, raw_insert_space) -> None:
-    """绕过模型直插 81 字摘要，数据库检查约束仍然拒绝。"""
-    with pytest.raises(IntegrityError):
+    """绕过模型直插 81 字摘要，数据库仍然拒绝。
+
+    PostgreSQL 先由 VARCHAR(80) 类型宽度抛 DataError（SQLSTATE 22001），
+    根本到不了 CHECK；SQLite 不强制 VARCHAR 长度，由 ck_site_space_summary_length 的
+    IntegrityError 拦截。两种方言都不得写入 81 字摘要。
+    """
+    dialect = session.get_bind().dialect.name
+    with pytest.raises((IntegrityError, DataError)) as error:
         raw_insert_space(summary="摘" * 81)
     session.rollback()
+    assert isinstance(error.value, DataError if dialect == "postgresql" else IntegrityError)
 
 
 def test_summary_exactly_80_chars_allowed(session, make_space) -> None:

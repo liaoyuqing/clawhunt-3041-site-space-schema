@@ -9,17 +9,21 @@ import sqlalchemy as sa
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.config import database_url, ensure_sqlite_directory
+from app.config import database_schema, database_url, ensure_sqlite_directory
 
 
 def create_db_engine(url: str | None = None, echo: bool = False) -> Engine:
-    """创建引擎；SQLite 下打开外键约束，保证 ON DELETE CASCADE 与唯一约束真实生效。"""
+    """创建引擎；SQLite 打开外键，PostgreSQL 可按环境变量限定专用 schema。"""
     resolved = url or database_url()
     ensure_sqlite_directory(resolved)
     parsed = sa.engine.make_url(resolved)
     kwargs: dict[str, object] = {"echo": echo, "pool_pre_ping": True}
     if parsed.get_backend_name() == "sqlite":
         kwargs["connect_args"] = {"check_same_thread": False}
+    elif parsed.get_backend_name() == "postgresql":
+        schema = database_schema()
+        if schema:
+            kwargs["connect_args"] = {"options": f"-csearch_path={schema}"}
     engine = create_engine(resolved, **kwargs)
     if parsed.get_backend_name() == "sqlite":
         event.listen(engine, "connect", _enable_sqlite_foreign_keys)

@@ -1,0 +1,23 @@
+DEFAULT VALUE PROBE (raw SQL insert omitting capacity_min, sort_order, status, timestamps)
+RETURNING id matches generated UUID: True
+TYPES id=uuid created_at=timestamp with time zone updated_at=timestamp with time zone deleted_at=timestamp with time zone
+DEFAULTS capacity_min=1 sort_order=0 status=draft
+TIMESTAMPS created_at_not_null=True updated_at_not_null=True deleted_at_is_null=True created_at_equals_now=True updated_at_equals_now=True created_at_equals_updated_at=True
+DEFAULT_PROBE=PASS
+
+CONSTRAINT BEHAVIOR PROBES (raw SQL; each rejected statement runs in its own rolled-back transaction)
+NOTE ck_site_space_summary_length is cataloged; PostgreSQL VARCHAR(80) may reject with SQLSTATE 22001 before the CHECK is evaluated (SQLite relies on the CHECK).
+
+REJECT expected=ck_site_space_capacity_range sqlstate=23514 constraint=ck_site_space_capacity_range mechanism=CHECK result=PASS
+REJECT expected=ck_site_space_capacity_min_non_negative sqlstate=23514 constraint=ck_site_space_capacity_min_non_negative mechanism=CHECK result=PASS
+REJECT expected=ck_site_space_area_sqm_non_negative sqlstate=23514 constraint=ck_site_space_area_sqm_non_negative mechanism=CHECK result=PASS
+REJECT expected=ck_site_space_sort_order_non_negative sqlstate=23514 constraint=ck_site_space_sort_order_non_negative mechanism=CHECK result=PASS
+REJECT expected=ck_site_space_summary_length sqlstate=22001 constraint=None mechanism=VARCHAR(80) result=PASS
+REJECT expected=ck_site_space_space_type_enum sqlstate=23514 constraint=ck_site_space_space_type_enum mechanism=CHECK result=PASS
+REJECT expected=ck_site_space_space_status_enum sqlstate=23514 constraint=ck_site_space_space_status_enum mechanism=CHECK result=PASS
+REJECT expected=ck_site_space_facility_facility_code_enum sqlstate=23514 constraint=ck_site_space_facility_facility_code_enum mechanism=CHECK result=PASS
+REJECT expected=ck_site_space_gallery_sort_order_non_negative sqlstate=23514 constraint=ck_site_space_gallery_sort_order_non_negative mechanism=CHECK result=PASS
+
+ACCEPT ck_site_space_capacity_range boundary capacity_min=capacity_max=6 result=PASS
+ACCEPT ck_site_space_summary_length boundary 80 chars result=PASS
+CHECK_PROBES rejected=9 named_check_violations=8 varchar_length_rejections=1 controls=2 RESULT=PASS

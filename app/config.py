@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 
 import sqlalchemy as sa
 
 DEFAULT_SQLITE_DSN = "sqlite+pysqlite:///./var/site_space.db"
 ENV_DATABASE_URL = "DATABASE_URL"
+ENV_DATABASE_SCHEMA = "SITE_SPACE_PG_SCHEMA"
 ENV_SQL_ECHO = "SITE_SPACE_SQL_ECHO"
+_SCHEMA_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,62}$")
 
 
 def database_url(default: str | None = None) -> str:
@@ -20,6 +23,19 @@ def database_url(default: str | None = None) -> str:
     if default is not None:
         return default
     return DEFAULT_SQLITE_DSN
+
+
+def database_schema() -> str:
+    """PostgreSQL 可选 schema；由部署或测试环境注入，避免误碰同库其他对象。"""
+    value = os.environ.get(ENV_DATABASE_SCHEMA, "").strip()
+    if value and not _SCHEMA_PATTERN.match(value):
+        raise ValueError(f"{ENV_DATABASE_SCHEMA} 不是合法 SQL 标识符：{value!r}")
+    return value
+
+
+def alembic_url(url: str) -> str:
+    """ConfigParser 会把 % 当插值符，写入 Alembic Config 前需要转义。"""
+    return url.replace("%", "%%")
 
 
 def sql_echo() -> bool:

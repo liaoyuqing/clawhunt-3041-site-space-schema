@@ -17,8 +17,8 @@
 6. 两张子表以 ON DELETE CASCADE 指向 site_space.id；同一空间同一设施、同一媒体各只允许一行。
 
 本文件由 alembic revision --autogenerate 生成后做了三处人工整理：把业务字段排到列首、
-把 batch 模式下的索引创建换成通用 op.create_index、把 server_default 的方言写法统一为
-CURRENT_TIMESTAMP（PostgreSQL 与 SQLite 均支持）。表结构与 app/models 保持一一对应。
+把 batch 模式下的索引创建换成通用 op.create_index、把 server_default 统一为 sa.func.now()
+（PostgreSQL 落为 now()，SQLite 编译为 CURRENT_TIMESTAMP）。表结构与 app/models 保持一一对应。
 
 Revision ID: 2b7f1c9d4e03
 Revises:
@@ -106,14 +106,14 @@ def upgrade() -> None:
         sa.Column(
             'created_at',
             sa.DateTime(timezone=True),
-            server_default=sa.text('CURRENT_TIMESTAMP'),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column('created_by', sa.Uuid(), nullable=False),
         sa.Column(
             'updated_at',
             sa.DateTime(timezone=True),
-            server_default=sa.text('CURRENT_TIMESTAMP'),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
@@ -155,14 +155,14 @@ def upgrade() -> None:
         sa.Column(
             'created_at',
             sa.DateTime(timezone=True),
-            server_default=sa.text('CURRENT_TIMESTAMP'),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column('created_by', sa.Uuid(), nullable=False),
         sa.Column(
             'updated_at',
             sa.DateTime(timezone=True),
-            server_default=sa.text('CURRENT_TIMESTAMP'),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
@@ -190,14 +190,14 @@ def upgrade() -> None:
         sa.Column(
             'created_at',
             sa.DateTime(timezone=True),
-            server_default=sa.text('CURRENT_TIMESTAMP'),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column('created_by', sa.Uuid(), nullable=False),
         sa.Column(
             'updated_at',
             sa.DateTime(timezone=True),
-            server_default=sa.text('CURRENT_TIMESTAMP'),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
